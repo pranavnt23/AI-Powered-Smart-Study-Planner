@@ -58,6 +58,16 @@ export default function DashboardPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const router = useRouter();
 
+  // 0. Ensure user is authenticated before mounting dashboard features
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        router.push("/auth/login");
+      }
+    }
+  }, [router]);
+
   // 1. Fetch conversations session list on mount
   useEffect(() => {
     const fetchSessions = async () => {
@@ -513,66 +523,7 @@ export default function DashboardPage() {
 
           {activeSection === "profile" && (
             <div className="flex-1 overflow-y-auto p-4 lg:p-6">
-
-              <div className="mx-auto max-w-5xl rounded-lg border border-slate-800 bg-slate-900 p-6 shadow-sm">
-
-                <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-
-                  <div className="rounded-lg border border-slate-800 bg-slate-950 p-6">
-
-                    <p className="text-xs uppercase tracking-wider text-slate-400">
-                      Profile
-                    </p>
-
-                    <h3 className="mt-4 text-3xl font-bold text-white">
-                      Priya
-                    </h3>
-
-                    <p className="mt-4 text-slate-300 leading-relaxed">
-                      You are using AI-assisted study planning
-                      to improve consistency, retention, and
-                      productivity.
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg border border-slate-800 bg-slate-950 p-6">
-
-                    <div className="space-y-4">
-
-                      <div className="rounded-lg bg-slate-900 p-4 border border-slate-800">
-                        <p className="text-sm text-slate-400">
-                          Learning style
-                        </p>
-
-                        <p className="mt-2 text-lg font-semibold text-white">
-                          Visual + Practice
-                        </p>
-                      </div>
-
-                      <div className="rounded-lg bg-slate-900 p-4 border border-slate-800">
-                        <p className="text-sm text-slate-400">
-                          Preferred subjects
-                        </p>
-
-                        <p className="mt-2 text-lg font-semibold text-white">
-                          Physics, AI, History
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex justify-end border-t border-slate-800 pt-6">
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="rounded border border-red-900/30 bg-red-900/10 px-4 py-2 text-xs font-semibold text-red-400 hover:bg-red-900/20 transition"
-                  >
-                    Sign out
-                  </button>
-                </div>
-              </div>
+              <ProfilePanel onLogout={handleLogout} />
             </div>
           )}
         </div>

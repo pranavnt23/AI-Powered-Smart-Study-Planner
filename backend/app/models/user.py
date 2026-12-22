@@ -38,3 +38,4 @@ class User(Base):
     )
 
     sessions = relationship("UserSession", back_populates="user", cascade="all, delete-orphan")
+    learning_profile = relationship("LearningProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")

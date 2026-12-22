@@ -18,7 +18,29 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   config.baseURL = getApiBaseUrl();
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token && !config.headers.Authorization) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
   return config;
 });
+
+// Automatically handle expired tokens or missing credentials
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && typeof window !== "undefined") {
+      const isAuthPage = window.location.pathname.startsWith("/auth");
+      if (!isAuthPage) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("sessionId");
+        window.location.href = "/auth/login";
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;
